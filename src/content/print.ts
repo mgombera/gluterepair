@@ -66,11 +66,11 @@ export const PRINT_LETTERS: PrintLetter[] = [
     pdf: "/print/OPEN Glute Repair FAQ.pdf",
   },
   {
-    // From the approved 3D model (scripts/make-poster.mjs), approved 11/22/2026.
+    // Illustrations drawn from the approved 3D model (scripts/make-poster.mjs); art approved 12/13/2026.
     id: "poster",
     title: "The torn tendon and the repair (poster)",
-    summary: "One page with pictures of the torn tendon and the repaired tendon, from the 3D model.",
-    matches: "Poster, 11/22/2026",
+    summary: "One page with pictures of the torn tendon and the repaired tendon, drawn from the 3D model.",
+    matches: "Poster, 12/13/2026",
     pdf: "/print/Gluteus Tendon Tear and Repair Poster.pdf",
   },
 ];

@@ -6,8 +6,9 @@ import { SITE_TITLE } from "@/lib/site";
 import { routeInfo } from "@/lib/routes";
 
 // Landing hero (11/29/2026): the heading, quick links to learn about
-// gluteus tendon tears, and Dr. Gombera's 3D model art switching between the
-// torn and the repaired tendon. The band is the model's navy in both themes.
+// gluteus tendon tears, and the art switching between the
+// torn and the repaired tendon (since 12/13/2026 the illustrations drawn from
+// his 3D model, docs/art/). The band is the model's navy in both themes.
 // The art changes on its own every few seconds unless the patient prefers
 // reduced motion or picks a view.
 
@@ -64,7 +65,7 @@ export function HomeHero() {
               <img
                 key={s.id}
                 src={s.src}
-                alt={i === stage ? `3D model of the hip: ${s.caption}` : ""}
+                alt={i === stage ? `Illustration of the hip: ${s.caption}` : ""}
                 aria-hidden={i !== stage}
                 className="absolute inset-0 h-full w-full object-contain transition-opacity duration-700 motion-reduce:transition-none"
                 style={{
@@ -93,7 +94,7 @@ export function HomeHero() {
           <figcaption aria-live="polite" className="text-center text-base text-[#cdd4e6]">
             {STAGES[stage].caption}
           </figcaption>
-          <p className="m-0 text-center text-xs text-[#9aa4c0]">From Dr. Gombera&apos;s 3D hip model. Bones: HuBMAP Visible Human Male (CC BY 4.0).</p>
+          <p className="m-0 text-center text-xs text-[#9aa4c0]">Drawn from Dr. Gombera&apos;s 3D hip model. Bones: HuBMAP Visible Human Male (CC BY 4.0).</p>
         </figure>
 
         <nav aria-labelledby="learn-title" className="flex flex-col gap-2.5 md:col-start-1 md:row-start-2 md:self-start">
