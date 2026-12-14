@@ -13,6 +13,7 @@ export type Hotspot = { part: PartId; label: string; u: number; v: number };
 
 export const HOTSPOTS: Record<Stage, Hotspot[]> = {
   // Points measured on the drawn area of each drawing (its transparent margins left out).
+  // The anchors marker sits just below and right of the repair so it never covers it (12/13/2026).
   before: [
     { part: "gluteus-medius", label: "Gluteus medius", u: 0.4, v: 0.22 },
     { part: "gluteus-minimus", label: "Gluteus minimus", u: 0.76, v: 0.36 },
@@ -23,7 +24,7 @@ export const HOTSPOTS: Record<Stage, Hotspot[]> = {
   after: [
     { part: "gluteus-medius", label: "Gluteus medius", u: 0.36, v: 0.26 },
     { part: "gluteus-minimus", label: "Gluteus minimus", u: 0.66, v: 0.4 },
-    { part: "anchors", label: "Anchors and sutures", u: 0.24, v: 0.66 },
+    { part: "anchors", label: "Anchors and sutures", u: 0.42, v: 0.75 },
     { part: "greater-trochanter", label: "Greater trochanter", u: 0.28, v: 0.86 },
   ],
 };
