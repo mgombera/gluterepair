@@ -110,11 +110,19 @@ export default function IllustratedModel3D({ stage, selected, onSelect }: { stag
           aria-pressed={selected === h.part}
           aria-label={`${i + 1}: ${h.label}`}
           style={{ display: "none" }}
-          className={`absolute top-0 left-0 h-12 w-12 items-center justify-center rounded-full border-2 border-white text-lg font-bold shadow-lg ${
-            selected === h.part ? "bg-[#8fd8c8] text-[#0b1020]" : "bg-[#0b1020]/80 text-white"
-          }`}
+          className="group absolute top-0 left-0 h-12 w-12 items-center justify-center rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white"
         >
-          {i + 1}
+          {/* A small, see-through dot so the anatomy shows; the whole 48 px circle is the tap area. */}
+          <span
+            aria-hidden="true"
+            className={`flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 text-[13px] leading-none font-bold transition-colors ${
+              selected === h.part
+                ? "border-white bg-[#8fd8c8] text-[#0b1020]"
+                : "border-white/90 bg-[#0b1020]/35 text-white group-hover:bg-[#0b1020]/60"
+            }`}
+          >
+            {i + 1}
+          </span>
         </button>
       ))}
     </div>
