@@ -366,7 +366,7 @@ Print center, 11/21/2026: he edited the 11/21 copies by hand (`2026-11-21-preop-
 - Each document has a `.txt` extraction beside it for searching.
 - fixmyhips scope and source documents (logistics, Phase IV, shared content) are in `docs/reference-fixmyhips/`.
 
-### Illustrated 3D models on /anatomy (12/13/2026, awaiting his approval: 3D model gate)
+### Illustrated 3D models on /anatomy (12/13/2026; he approved them at the 3D model gate on 12/13/2026, PR 19)
 
 He asked for new 3D mockups from the 12/13/2026 drawings, made with Higgsfield, both as models to turn and as short animations, with the tap-to-learn lessons kept on the new models.
 
@@ -375,4 +375,4 @@ He asked for new 3D mockups from the 12/13/2026 drawings, made with Higgsfield, 
 - Animations: Higgsfield image-to-video (Seedance 2.5, 5 seconds, 1280 x 720) of each drawing, jobs 06a3b365-eb6a-4fca-a94d-f0b98ec1c49e (torn) and 315ac8dd-0df4-4039-a040-0837bcebc38a (repaired): `public/videos/anatomy-{torn,repaired}.mp4`, muted and looping, with controls; no autoplay with reduced motion.
 - Cost: 146 Higgsfield credits.
 - The earlier CT-based model (`GluteModel3D.tsx`, `public/models/hip.glb`) is no longer on the page but stays in the code.
-
+- After his first review the markers became 22 px see-through dots inside invisible 48 px tap areas, so they no longer hide the bursa, footprint or sutures on phones.
