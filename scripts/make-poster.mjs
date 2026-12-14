@@ -57,10 +57,10 @@ const TORN = [
 ];
 const REPAIRED = [
   [["Gluteus medius"], 52.4, 34.8, 30, 27, "left"],
-  [["Crossing sutures"], 48.2, 71, 30, 66, "left"],
+  [["Double-row repair"], 48.2, 71, 30, 66, "left"],
   [["Anchors", "in the bone"], 42.4, 75.7, 30, 82, "left"],
   [["Gluteus", "minimus"], 64.5, 42, 82, 36, "right"],
-  [["Tendon sewn", "back onto", "the bone"], 55.7, 65.5, 82, 76, "right"],
+  [["Tendon repaired", "back onto bone"], 55.7, 65.5, 78, 76, "right"],
 ];
 
 function callouts(list) {
