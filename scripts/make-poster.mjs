@@ -1,9 +1,12 @@
-// Patient poster: the torn and the repaired gluteus tendon, from the approved
-// 3D model (renders in docs/3d/renders/2026-11-22-poster-*.png, made by
-// docs/3d/scripts/poster-render.py). One US letter page, printed to PDF by
-// headless Chrome. Run by hand: node scripts/make-poster.mjs, then copy the
-// PDF to "public/print/Gluteus Tendon Tear and Repair Poster.pdf" (print
-// center, approved 11/22/2026).
+// Patient poster: the torn and the repaired gluteus tendon. Since 12/13/2026
+// the art is the hand-drawn style illustrations he approved that day
+// (docs/art/2026-12-13-illustration-*.png), drawn from the approved 3D model
+// renders (docs/3d/renders/2026-11-22-poster-*.png, made by
+// docs/3d/scripts/poster-render.py), with the navy background cut out (full size masters, and 1800 px
+// "-poster" copies that keep the PDF small). One US
+// letter page, printed to PDF by headless Chrome. Run by hand:
+// node scripts/make-poster.mjs, then copy the PDF to
+// "public/print/Gluteus Tendon Tear and Repair Poster.pdf" (print center).
 //
 // All wording is the approved site text (content/learn.ts DIAGNOSIS and
 // ANATOMY, content/before.ts SURGERY_DAY), shortened for print.
@@ -25,51 +28,53 @@ registerHooks({
 const { procedureLabel } = await import("../src/lib/procedures.ts");
 const { PRACTICE, SITE_NAME } = await import("../src/lib/site.ts");
 
-const DATE = "2026-11-22";
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const DATE = "2026-12-13";
+const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const b64 = (f) => readFileSync(join(root, f)).toString("base64");
 const font = `data:font/woff2;base64,${b64("node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")}`;
 // Print masters (11/22/2026): POSTER_IMAGES points at higher-resolution
-// renders ("{stage}" is before or after), POSTER_OUT is the PDF to write, and
+// renders ("{stage}" is torn or repaired), POSTER_OUT is the PDF to write, and
 // LABELED_ART_DIR also writes each labeled figure as its own page.
 const img = (stage) =>
-  `data:image/png;base64,${readFileSync(resolve(root, (process.env.POSTER_IMAGES ?? `docs/3d/renders/${DATE}-poster-{stage}.png`).replace("{stage}", stage))).toString("base64")}`;
+  `data:image/png;base64,${readFileSync(resolve(root, (process.env.POSTER_IMAGES ?? `docs/art/${DATE}-illustration-{stage}-poster.png`).replace("{stage}", stage))).toString("base64")}`;
 const qr = `data:image/png;base64,${b64("docs/launch/2026-11-19-qr-site.png")}`;
 
-// Render size in pixels; callout points are percentages of it.
-const W = 2773;
-const H = 2347;
+// Art size in pixels; callout points are percentages of it. K keeps the
+// labels the same printed size as on the 11/22/2026 poster (2773 px renders).
+const W = 3200;
+const H = 2560;
+const K = W / 2773;
 
 // [label lines, point x%, point y%, label x%, label y%, side]
 const TORN = [
-  [["Gluteus medius"], 53.8, 24.4, 30, 17, "left"],
-  [["Torn tendon end"], 53.8, 56.7, 30, 49, "left"],
-  [["Irritated bursa"], 44.3, 67.1, 30, 64, "left"],
-  [["Greater trochanter"], 50, 80, 30, 82, "left"],
-  [["Gluteus", "minimus"], 67.7, 33.5, 82, 26, "right"],
-  [["Bare", "footprint"], 57, 67.6, 82, 60, "right"],
+  [["Gluteus medius"], 53.3, 27.8, 30, 20, "left"],
+  [["Torn tendon end"], 50.3, 58.6, 30, 50, "left"],
+  [["Irritated bursa"], 43.4, 69.6, 30, 66, "left"],
+  [["Greater trochanter"], 48.7, 81.2, 30, 84, "left"],
+  [["Gluteus", "minimus"], 66, 33, 82, 26, "right"],
+  [["Bare", "footprint"], 54.7, 69, 82, 80, "right"],
 ];
 const REPAIRED = [
-  [["Gluteus medius"], 52.3, 31.6, 30, 24, "left"],
-  [["Anchors", "in the bone"], 44.8, 62.4, 30, 54, "left"],
-  [["Crossing sutures"], 48.5, 71.6, 30, 75, "left"],
-  [["Gluteus", "minimus"], 63.8, 46.2, 82, 38, "right"],
-  [["Tendon sewn", "back onto", "the bone"], 57, 68, 82, 62, "right"],
+  [["Gluteus medius"], 52.4, 34.8, 30, 27, "left"],
+  [["Double-row repair"], 48.2, 71, 30, 66, "left"],
+  [["Anchors", "in the bone"], 42.4, 75.7, 30, 82, "left"],
+  [["Gluteus", "minimus"], 64.5, 42, 82, 36, "right"],
+  [["Tendon repaired", "back onto bone"], 55.7, 65.5, 78, 76, "right"],
 ];
 
 function callouts(list) {
-  const fs = 96; // label size in render pixels
+  const fs = 96 * K; // label size in art pixels
   return list
     .map(([lines, px, py, lx, ly, side]) => {
       const [x1, y1, x2, y2] = [(px * W) / 100, (py * H) / 100, (lx * W) / 100, (ly * H) / 100];
-      const end = side === "left" ? x2 + 40 : x2 - 40; // short level tail before the text
+      const end = side === "left" ? x2 + 40 * K : x2 - 40 * K; // short level tail before the text
       const anchor = side === "left" ? "end" : "start";
-      const tx = side === "left" ? x2 + 10 : x2 - 10;
+      const tx = side === "left" ? x2 + 10 * K : x2 - 10 * K;
       const top = y2 - ((lines.length - 1) * fs * 1.15) / 2 + fs * 0.35;
       const text = lines.map((l, i) => `<tspan x="${tx}" y="${top + i * fs * 1.15}">${l}</tspan>`).join("");
-      return `<polyline points="${x1},${y1} ${end},${y2} ${x2 + (side === "left" ? 30 : -30)},${y2}" />
-        <circle cx="${x1}" cy="${y1}" r="20" />
+      return `<polyline points="${x1},${y1} ${end},${y2} ${x2 + (side === "left" ? 30 : -30) * K},${y2}" />
+        <circle cx="${x1}" cy="${y1}" r="${20 * K}" />
         <text text-anchor="${anchor}" font-size="${fs}">${text}</text>`;
     })
     .join("\n");
@@ -93,11 +98,11 @@ h1 { margin: 0; font-size: 25pt; font-weight: 700; letter-spacing: 0.02em; line-
 .panel.flip { flex-direction: row-reverse; }
 .fig { position: relative; width: 4.6in; flex: none; }
 .fig img { display: block; width: 100%;
-  /* the render's background is transparent; fade the cut edges of the
+  /* the art's background is transparent; fade the cut edges of the
      bones at the top and bottom into the page */
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 90%, transparent); }
 .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.fig polyline { fill: none; stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; }
+.fig polyline { fill: none; stroke: #ffffff; stroke-width: ${7 * K}; stroke-linejoin: round; }
 .fig circle { fill: #ffffff; }
 .fig text { fill: #ffffff; font-family: Inter, sans-serif; font-weight: 600; }
 .text { flex: 1; }
@@ -116,7 +121,7 @@ footer img { width: 0.85in; height: 0.85in; background: #fff; padding: 3pt; bord
 <p class="by">${PRACTICE.doctor} &middot; ${PRACTICE.specialty}</p>
 
 <section class="panel">
-  ${figure("before", TORN)}
+  ${figure("torn", TORN)}
   <div class="text">
     <h2>THE TORN TENDON</h2>
     <p>The gluteus medius and minimus are muscles on the outside of the hip. They move the leg out to the side and help you stand upright and walk without a limp.</p>
@@ -126,7 +131,7 @@ footer img { width: 0.85in; height: 0.85in; background: #fff; padding: 3pt; bord
 </section>
 
 <section class="panel flip">
-  ${figure("after", REPAIRED)}
+  ${figure("repaired", REPAIRED)}
   <div class="text">
     <h2>THE REPAIR</h2>
     <p class="sub">${procedureLabel("standard")}</p>
@@ -141,7 +146,7 @@ footer img { width: 0.85in; height: 0.85in; background: #fff; padding: 3pt; bord
   <div class="site">Your recovery guide online<strong>${SITE_NAME}</strong>Scan with your phone camera</div>
   <div class="doc"><strong>${PRACTICE.doctor}</strong><br>${PRACTICE.group}<br>Office ${PRACTICE.office.label}</div>
 </footer>
-<p class="credit">Images from Dr. Gombera's 3D hip model. The IT band is hidden to show the tendons. Bone shapes: HuBMAP Visible Human Male (CC BY 4.0).</p>
+<p class="credit">Drawn from Dr. Gombera's 3D hip model. The IT band is hidden to show the tendons. Bone shapes: HuBMAP Visible Human Male (CC BY 4.0).</p>
 </body></html>`;
 
 const tmp = mkdtempSync(join(tmpdir(), "poster-"));
@@ -149,14 +154,14 @@ const htmlFile = join(tmp, "poster.html");
 writeFileSync(htmlFile, html);
 const out = process.env.POSTER_OUT ? resolve(root, process.env.POSTER_OUT) : join(root, "docs", "launch", `${DATE}-gluteus-tendon-poster.pdf`);
 const print = (file, pdf) =>
-  execFileSync(CHROME, ["--headless", "--disable-gpu", "--no-pdf-header-footer", `--print-to-pdf=${pdf}`, `file://${file}`], { stdio: "ignore" });
+  execFileSync(CHROME, ["--headless", "--disable-gpu", ...(process.env.CHROME_FLAGS ?? "").split(" ").filter(Boolean), "--no-pdf-header-footer", `--print-to-pdf=${pdf}`, `file://${file}`], { stdio: "ignore" });
 print(htmlFile, out);
 console.log("wrote", out);
 
 // Each labeled figure on its own page: 11 in wide art with room for the labels.
 if (process.env.LABELED_ART_DIR) {
   const artH = (11 * H) / W;
-  for (const [stage, name, list] of [["before", "torn", TORN], ["after", "repaired", REPAIRED]]) {
+  for (const [stage, name, list] of [["torn", "torn", TORN], ["repaired", "repaired", REPAIRED]]) {
     const page = `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: Inter; src: url(${font}) format("woff2"); font-weight: 100 900; }
 @page { size: 13.4in ${(artH + 0.8).toFixed(2)}in; margin: 0; }
@@ -165,7 +170,7 @@ body { background: #1d2440; -webkit-print-color-adjust: exact; print-color-adjus
 .fig { position: relative; width: 11in; }
 .fig img { display: block; width: 100%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 90%, transparent); }
 .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.fig polyline { fill: none; stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; }
+.fig polyline { fill: none; stroke: #ffffff; stroke-width: ${7 * K}; stroke-linejoin: round; }
 .fig circle { fill: #ffffff; }
 .fig text { fill: #ffffff; font-family: Inter, sans-serif; font-weight: 600; }
 </style></head><body>${figure(stage, list)}</body></html>`;
