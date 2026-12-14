@@ -3,15 +3,17 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { ANATOMY, DIAGNOSIS } from "@/content";
-import { Glute2D } from "./Glute2D";
-import { PARTS, STAGE_NOTE, VIEWS } from "./parts";
-import type { PartId, Stage, ViewId } from "./parts";
+import { ILLUSTRATED_NOTE } from "./illustrated";
+import { PARTS } from "./parts";
+import type { PartId, Stage } from "./parts";
 
-// The anatomy page (scope 6.7): the 3D model with a before/after switch,
-// camera views, a "hide the IT band" checkbox, a tappable parts list with
-// explanations and a note for each stage. Without WebGL, a 2D drawing.
+// The anatomy page (scope 6.7). Since 12/13/2026: the illustrated 3D models
+// (Higgsfield image-to-3D from Dr. Gombera's drawings) with a before/after
+// switch, numbered markers on each part, a tappable parts list with the
+// approved explanations and a note for each stage, and two short animations.
+// Without WebGL, the drawings themselves.
 
-const GluteModel3D = dynamic(() => import("./GluteModel3D"), {
+const IllustratedModel3D = dynamic(() => import("./IllustratedModel3D"), {
   ssr: false,
   loading: () => <div className="flex h-full items-center justify-center text-white">Loading the 3D model...</div>,
 });
@@ -28,6 +30,12 @@ function webglAvailable(): boolean {
 const TEXT = Object.fromEntries(ANATOMY.map((a) => [a.id, a])) as Record<PartId, (typeof ANATOMY)[number]>;
 const TEAR = DIAGNOSIS.find((d) => d.id === "tear")!;
 const REPAIR = DIAGNOSIS.find((d) => d.id === "repair")!;
+
+/** Short Higgsfield animations made from the same drawings (12/13/2026). */
+const ANIMATIONS = [
+  { src: "/videos/anatomy-torn.mp4", label: "The torn tendon, turning slowly." },
+  { src: "/videos/anatomy-repaired.mp4", label: "The repaired tendon, turning slowly." },
+];
 
 /** What each stage shows, from the approved diagnosis text. */
 const STAGE_TEXT: Record<Stage, string> = {
@@ -56,11 +64,14 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
 export function GluteExplorer() {
   const [mode, setMode] = useState<"3d" | "2d" | null>(null);
   const [stage, setStage] = useState<Stage>("before");
-  const [view, setView] = useState<ViewId>("side");
-  const [hideItBand, setHideItBand] = useState(false);
   const [selected, setSelected] = useState<PartId | null>("gluteus-medius");
 
-  useEffect(() => setMode(webglAvailable() ? "3d" : "2d"), []);
+  const [reducedMotion, setReducedMotion] = useState(true);
+
+  useEffect(() => {
+    setMode(webglAvailable() ? "3d" : "2d");
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
 
   const part = selected ? TEXT[selected] : null;
 
@@ -78,20 +89,21 @@ export function GluteExplorer() {
       <p className="m-0">{STAGE_TEXT[stage]}</p>
 
       <div className="relative aspect-square w-full overflow-hidden rounded-[14px] bg-[#1d2440] sm:aspect-[4/3]">
-        {mode === "3d" && <GluteModel3D selected={selected} onSelect={setSelected} stage={stage} view={view} hideItBand={hideItBand} />}
-        {mode === "2d" && <Glute2D stage={stage} selected={selected} onSelect={setSelected} />}
+        {mode === "3d" && <IllustratedModel3D selected={selected} onSelect={setSelected} stage={stage} />}
+        {mode === "2d" && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={stage === "before" ? "/images/hero-torn.webp" : "/images/hero-repaired.webp"}
+            alt={stage === "before" ? "Drawing of the tendon torn away from the bone" : "Drawing of the tendon repaired onto the bone with anchors and sutures"}
+            className="h-full w-full object-contain"
+          />
+        )}
       </div>
       <p className="m-0 text-base text-muted">
-        {mode === "2d" ? "A flat drawing is shown because this browser cannot show 3D." : "Drag to turn the hip. Pinch or scroll to zoom. Tap a part to learn about it."}
+        {mode === "2d"
+          ? "A drawing is shown because this browser cannot show 3D. Pick a part below to learn about it."
+          : "Drag to turn the hip. Pinch or scroll to zoom. Tap a numbered marker, or a part below, to learn about it."}
       </p>
-
-      {mode === "3d" && <Segmented label="View" value={view} options={VIEWS} onChange={setView} />}
-      {mode === "3d" && (
-        <label className="flex min-h-12 items-center gap-3">
-          <input type="checkbox" checked={hideItBand} onChange={(e) => setHideItBand(e.target.checked)} className="h-6 w-6 shrink-0 accent-[var(--accent)]" />
-          <span>Hide the IT band to see the tendons</span>
-        </label>
-      )}
 
       {part && (
         <section aria-live="polite" aria-labelledby="part-title" className="flex flex-col gap-2 rounded-[14px] border-2 border-accent bg-surface px-4 py-5">
@@ -103,7 +115,7 @@ export function GluteExplorer() {
               {t}
             </p>
           ))}
-          <p className="m-0 text-base text-muted">{STAGE_NOTE[stage][selected!]}</p>
+          <p className="m-0 text-base text-muted">{ILLUSTRATED_NOTE[stage][selected!]}</p>
         </section>
       )}
 
@@ -127,6 +139,30 @@ export function GluteExplorer() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="turn" className="flex flex-col gap-3">
+        <h2 id="turn" className="m-0 text-[22px] font-bold text-brand-ink">
+          See it turn
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {ANIMATIONS.map((a) => (
+            <figure key={a.src} className="m-0 flex flex-col gap-2">
+              <video
+                src={a.src}
+                muted
+                loop
+                playsInline
+                autoPlay={!reducedMotion}
+                controls
+                preload="metadata"
+                aria-label={a.label}
+                className="aspect-video w-full rounded-[14px] bg-[#1d2440]"
+              />
+              <figcaption className="text-base text-muted">{a.label}</figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
     </div>
   );

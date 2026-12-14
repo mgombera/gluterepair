@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { LAT, buildSoftTissue } from "./gluteTissue";
+import { HOTSPOTS, ILLUSTRATED_NOTE, MODEL_URL } from "./illustrated";
 import { PARTS, STAGE_NOTE } from "./parts";
 import { hull } from "./softTissue";
 
@@ -85,5 +86,47 @@ describe("anatomy model", () => {
     expect(T.sutures).toHaveLength(4);
     // The inner row is higher than the outer row.
     for (const k of T.knots) for (const a of T.anchors) expect(k.y).toBeGreaterThan(a.y);
+  });
+});
+
+// The illustrated models on /anatomy since 12/13/2026 (Higgsfield image-to-3D
+// from his drawings), with numbered markers that open the approved lessons.
+
+describe("illustrated anatomy models", () => {
+  it("has a model file for each stage, small enough for phones", () => {
+    for (const url of Object.values(MODEL_URL)) {
+      const size = statSync(join(root, "public", url)).size;
+      expect(size, url).toBeGreaterThan(100_000);
+      expect(size, url).toBeLessThan(3_000_000);
+    }
+  });
+
+  it("marks only approved parts, once each, on the drawing", () => {
+    for (const stage of ["before", "after"] as const) {
+      const parts = HOTSPOTS[stage].map((h) => h.part);
+      expect(new Set(parts).size, stage).toBe(parts.length);
+      for (const h of HOTSPOTS[stage]) {
+        expect(PARTS, h.part).toContain(h.part);
+        expect(h.u).toBeGreaterThanOrEqual(0);
+        expect(h.u).toBeLessThanOrEqual(1);
+        expect(h.v).toBeGreaterThanOrEqual(0);
+        expect(h.v).toBeLessThanOrEqual(1);
+      }
+    }
+    // The repair only exists after surgery; the bursa and bare footprint only before.
+    expect(HOTSPOTS.before.map((h) => h.part)).not.toContain("anchors");
+    expect(HOTSPOTS.after.map((h) => h.part)).not.toContain("bursa");
+  });
+
+  it("has a note for every part in both stages, with no em dashes", () => {
+    for (const stage of ["before", "after"] as const)
+      for (const p of PARTS) {
+        expect(ILLUSTRATED_NOTE[stage][p], `${stage} ${p}`).toBeTruthy();
+        expect(ILLUSTRATED_NOTE[stage][p]).not.toMatch(/—/);
+      }
+  });
+
+  it("serves both short animations", () => {
+    for (const f of ["anatomy-torn.mp4", "anatomy-repaired.mp4"]) expect(statSync(join(root, "public", "videos", f)).size, f).toBeGreaterThan(100_000);
   });
 });
