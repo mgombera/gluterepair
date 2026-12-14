@@ -365,3 +365,14 @@ Print center, 11/21/2026: he edited the 11/21 copies by hand (`2026-11-21-preop-
 - `2026-11-01-myhealthtrack-flyer.pdf`: myHealthTrack flyer for Dr. Gombera (tiers, pathways, practice link), supplied 11/01/2026.
 - Each document has a `.txt` extraction beside it for searching.
 - fixmyhips scope and source documents (logistics, Phase IV, shared content) are in `docs/reference-fixmyhips/`.
+
+### Illustrated 3D models on /anatomy (12/13/2026, awaiting his approval: 3D model gate)
+
+He asked for new 3D mockups from the 12/13/2026 drawings, made with Higgsfield, both as models to turn and as short animations, with the tap-to-learn lessons kept on the new models.
+
+- Models: Higgsfield image-to-3D (Meshy 7, textured, PBR, 40,000-triangle target) from `docs/art/2026-12-13-illustration-{torn,repaired}.png`. Jobs 86a7b6be-7ebb-46f3-8ed1-9236abb3b52a (torn) and d96a352a-153a-49fa-9433-fb21d7cfa78b (repaired). Textures shrunk to 1024 px by `scripts/shrink-glb.py` (11.5 and 9.9 MB to 1.7 and 1.4 MB): `public/models/illustrated-{torn,repaired}.glb`. The back of each model is filled in by the software from a single side view.
+- Lessons: numbered markers on the models (`src/components/anatomy/illustrated.ts`): torn, gluteus medius, gluteus minimus, footprint, bursa, greater trochanter; repaired, gluteus medius, gluteus minimus, anchors and sutures, greater trochanter. Each opens the approved ANATOMY text; notes describe what the drawing shows. The IT band is not drawn; its lesson stays in the parts list.
+- Animations: Higgsfield image-to-video (Seedance 2.5, 5 seconds, 1280 x 720) of each drawing, jobs 06a3b365-eb6a-4fca-a94d-f0b98ec1c49e (torn) and 315ac8dd-0df4-4039-a040-0837bcebc38a (repaired): `public/videos/anatomy-{torn,repaired}.mp4`, muted and looping, with controls; no autoplay with reduced motion.
+- Cost: 146 Higgsfield credits.
+- The earlier CT-based model (`GluteModel3D.tsx`, `public/models/hip.glb`) is no longer on the page but stays in the code.
+

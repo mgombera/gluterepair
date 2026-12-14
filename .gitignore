@@ -42,3 +42,6 @@ next-env.d.ts
 
 # print masters: large print files made on 11/22/2026, kept on this Mac only
 /print-masters/
+
+# Higgsfield raw downloads (large; re-downloadable from the job ids in docs/scope.md)
+/docs/art/higgsfield/
